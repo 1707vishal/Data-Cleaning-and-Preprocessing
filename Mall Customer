@@ -1,0 +1,56 @@
+# ================================
+# Task 1: Data Cleaning & Preprocessing
+# Dataset: Mall_Customers.csv
+# ================================
+
+# Step 1: Import Libraries
+import pandas as pd
+
+# Step 2: Load Dataset
+df = pd.read_csv("Mall_Customers.csv")
+print("Original Data Shape:", df.shape)
+print(df.head())
+
+# Step 3: Check for Missing Values
+print("\nMissing Values per Column:")
+print(df.isnull().sum())
+
+# Step 4: Handle Missing Values (if any)
+df.dropna(inplace=True)
+
+# Step 5: Remove Duplicates
+duplicates = df.duplicated().sum()
+if duplicates > 0:
+    df.drop_duplicates(inplace=True)
+print(f"\nDuplicates removed: {duplicates}")
+
+# Step 6: Standardize Text Values
+# Clean gender column
+if 'Gender' in df.columns:
+    df['Gender'] = df['Gender'].str.lower().str.strip()
+    df['Gender'].replace({'f': 'female', 'm': 'male'}, inplace=True)
+
+# Step 7: Rename Columns (clean headers)
+df.columns = df.columns.str.lower().str.replace(' ', '_')
+print("\nRenamed Columns:\n", df.columns)
+
+# Step 8: Fix Data Types (if needed)
+# Example: Ensure Age and Income are correct
+if 'age' in df.columns:
+    df['age'] = df['age'].astype(int)
+
+if 'annual_income_(k$)' in df.columns:
+    df.rename(columns={'annual_income_(k$)': 'annual_income_k'}, inplace=True)
+    df['annual_income_k'] = df['annual_income_k'].astype(float)
+
+if 'spending_score_(1-100)' in df.columns:
+    df.rename(columns={'spending_score_(1-100)': 'spending_score'}, inplace=True)
+    df['spending_score'] = df['spending_score'].astype(int)
+
+# Step 9: Final Dataset Overview
+print("\nCleaned Data Info:")
+print(df.info())
+
+# Step 10: Save Cleaned Dataset
+df.to_csv("Mall_Customers_Cleaned.csv", index=False)
+print("\n Cleaned dataset saved as 'Mall_Customers_Cleaned.csv'")
